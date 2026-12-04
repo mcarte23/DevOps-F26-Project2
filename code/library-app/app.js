@@ -1,7 +1,7 @@
 const path = require("path");
 const express = require("express");
 const bodyParser = require("body-parser");
-const { searchBooks } = require("./model/open-library-api");
+const { searchBooks } = require("./model/openLibraryAPI");
 
 const PORT = process.env.PORT || 8080;
 const WINDOW_TITLE = "Library App";
