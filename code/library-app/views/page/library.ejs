@@ -35,18 +35,73 @@
                     <div class="modal-header">
                         <h2 class="modal-title h5"><%= book.title %></h2>
                     </div>
-                    <div class="modal-body d-flex align-items-center gap-4">
-                        <img class="details-cover" src="<%= book.coverUrl %>" alt="Cover of <%= book.title %>" loading="lazy">
-                        <div>
-                            <p class="mb-1">Title: <%= book.title %></p>
-                            <p class="mb-1">Author: <%= book.author %></p>
-                            <p class="mb-1">Published: <%= book.firstPublishYear %></p>
-                            <p class="mb-0">Page Count: <%= book.pageCount %></p>
+                    <div class="collapse show book-<%= book.id %>-mode">
+                        <div class="modal-body d-flex align-items-center gap-4">
+                            <img class="details-cover" src="<%= book.coverUrl %>" alt="Cover of <%= book.title %>" loading="lazy">
+                            <div>
+                                <p class="mb-1">Title: <%= book.title %></p>
+                                <p class="mb-1">Author: <%= book.author %></p>
+                                <p class="mb-1">Published: <%= book.firstPublishYear %></p>
+                                <p class="mb-0">Page Count: <%= book.pageCount %></p>
+                                <% if (book.rating) { %>
+                                    <p class="mb-1">Rating: <span class="stars" style="--rating: <%= book.rating %>" aria-hidden="true"></span> <%= book.rating %> out of 5</p>
+                                <% } else { %>
+                                    <p class="mb-1">Rating: Not rated</p>
+                                <% } %>
+                                <% if (book.rating) { %>
+                                    <p class="review mb-0"><%= book.review %></p>
+                                <% } %>
+                            </div>
+                        </div>
+                        <div class="modal-footer justify-content-center">
+                            <button type="button" class="btn btn-primary" data-bs-toggle="collapse" data-bs-target=".book-<%= book.id %>-mode">Edit</button>
+                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
                         </div>
                     </div>
-                    <div class="modal-footer justify-content-center">
-                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
-                    </div>
+
+<form class="collapse book-<%= book.id %>-mode" action="/api/update_book/<%= book.id %>" method="POST">
+    <div class="modal-body">
+        <div class="mb-2">
+            <label class="form-label" for="title-<%= book.id %>">Title</label>
+            <input class="form-control" id="title-<%= book.id %>" name="title" value="<%= book.title %>" required>
+        </div>
+        <div class="mb-2">
+            <label class="form-label" for="author-<%= book.id %>">Author</label>
+            <input class="form-control" id="author-<%= book.id %>" name="author" value="<%= book.author %>" required>
+        </div>
+        <div class="row mb-2">
+            <div class="col">
+                <label class="form-label" for="year-<%= book.id %>">Published</label>
+                <input class="form-control" id="year-<%= book.id %>" name="firstPublishYear" value="<%= book.firstPublishYear %>">
+            </div>
+            <div class="col">
+                <label class="form-label" for="pages-<%= book.id %>">Page Count</label>
+                <input class="form-control" id="pages-<%= book.id %>" name="pageCount" value="<%= book.pageCount %>">
+            </div>
+        </div>
+        <div class="mb-2">
+            <label class="form-label" for="cover-<%= book.id %>">Cover URL</label>
+            <input class="form-control" id="cover-<%= book.id %>" name="coverUrl" value="<%= book.coverUrl %>">
+        </div>
+        <div class="mb-2">
+            <label class="form-label" for="rating-<%= book.id %>">Rating</label>
+            <select class="form-select" id="rating-<%= book.id %>" name="rating">
+                <option value="">Not rated</option>
+                <% [1, 1.5, 2, 2.5, 3, 3.5, 4, 4.5, 5].forEach(function(stars) { %>
+                    <option value="<%= stars %>" <%= book.rating === stars ? 'selected' : '' %>><%= stars %> <%= stars === 1 ? 'star' : 'stars' %></option>
+                <% }) %>
+            </select>
+        </div>
+        <div>
+            <label class="form-label" for="review-<%= book.id %>">Review</label>
+            <textarea class="form-control" id="review-<%= book.id %>" name="review" rows="4"><%= book.review ?? '' %></textarea>
+        </div>
+    </div>
+    <div class="modal-footer justify-content-center">
+        <button type="submit" class="btn btn-primary">Save</button>
+        <button type="button" class="btn btn-secondary" data-bs-toggle="collapse" data-bs-target=".book-<%= book.id %>-mode">Cancel</button>
+    </div>
+</form>
                 </div>
             </div>
         </div>
