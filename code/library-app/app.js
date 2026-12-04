@@ -1,6 +1,6 @@
 const path = require("path");
 const express = require("express");
-const fs = require("fs")
+const fs = require("fs");
 const bodyParser = require("body-parser");
 const { searchBooks } = require("./model/openLibraryAPI");
 const {
@@ -9,13 +9,14 @@ const {
   createLibraryStore,
 } = require("./db/sqlite-store");
 const { createBook } = require("./model/book");
-
+const { createReview } = require("./model/review");
 const PORT = process.env.PORT || 8080;
 const WINDOW_TITLE = "Library App";
 const LIBRARY_ERROR = "Unable to load your library.";
 const SEARCH_ERROR = "Unable to search Open Library. Try again in a moment.";
 const ADD_ERROR = "Unable to add that book.";
-const DB_PATH = path.join(__dirname, 'data', 'library.db')
+const UPDATE_ERROR = "Unable to save changes."
+const DB_PATH = path.join(__dirname, "data", "library.db");
 const showLibrary = (library) => {
   return async (req, res) => {
     try {
@@ -49,9 +50,9 @@ const showAddBook = (findBooks) => {
 const submitAddBook = (library) => {
   return async (req, res) => {
     try {
-      console.log("--------start-------")
-      console.log(req.body)
-      console.log("------end-----")
+      console.log("--------start-------");
+      console.log(req.body);
+      console.log("------end-----");
       await library.addBook(req.body);
       res.redirect("/");
     } catch (err) {
@@ -62,6 +63,22 @@ const submitAddBook = (library) => {
     }
   };
 };
+
+const submitUpdateBook = (library) => {
+  return async (req, res) => {
+    try {
+      const book = createBook(req.body);
+      const review = createReview(req.body);
+      await library.updateBook(Number(req.params.id), book, review);
+      res.redirect("/");
+    } catch (err) {
+      console.error(err);
+      const books = await library.listBooks();
+      res.status(400).render("page/library", { books, error: UPDATE_ERROR });
+    }
+  };
+};
+
 const createApp = (findBooks, library) => {
   const app = express();
 
@@ -79,6 +96,7 @@ const createApp = (findBooks, library) => {
   app.get("/", showLibrary(library));
   app.get("/add_book", showAddBook(findBooks));
   app.post("/api/add_book", submitAddBook(library));
+  app.post("/api/update_book/:id", submitUpdateBook(library));
 
   return app;
 };

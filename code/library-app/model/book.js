@@ -16,9 +16,9 @@ const createBook = (fields) => {
   if (missing.length > 0) {
     throw new TypeError(`${missing.join(", ")} must not be null`);
   }
-  const { title, author, coverUrl, firstPublished, pageCount } = fields;
+  const { title, author, coverUrl, firstPublishYear, pageCount } = fields;
 
-  return { title, author, coverUrl, firstPublished, pageCount };
+  return { title, author, coverUrl, firstPublishYear, pageCount };
 };
 
 module.exports = { BOOK_FIELDS, createBook, missingFields };

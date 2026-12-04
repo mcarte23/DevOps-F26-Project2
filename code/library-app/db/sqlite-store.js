@@ -8,17 +8,24 @@ const CREATE_BOOKS_TABLE = `
 		CoverUrl TEXT NOT NULL,
 		FirstPublishYear TEXT NOT NULL,
 		PageCount TEXT NOT NULL,
+        Rating REAL CHECK (Rating BETWEEN 1 AND 5),
+        Review TEXT,
 		UNIQUE (Title, Author)
 	)`;
 
 const INSERT_BOOK = `
-	INSERT OR IGNORE INTO BOOKS (Title, Author, CoverUrl, FirstPublishYear, PageCount)
-	VALUES (?, ?, ?, ?, ?)`;
+    INSERT INTO BOOKS (Title, Author, CoverUrl, FirstPublishYear, PageCount)
+    VALUES (?, ?, ?, ?, ?)
+    ON CONFLICT (Title, Author) DO NOTHING`;
 
 const SELECT_BOOKS = `
-	SELECT Title, Author, CoverUrl, FirstPublishYear, PageCount
-	FROM BOOKS
+    SELECT Id, Title, Author, CoverUrl, FirstPublishYear, PageCount, Rating, Review	FROM BOOKS
 	ORDER BY Id DESC`;
+
+const UPDATE_BOOK = `
+    UPDATE BOOKS
+    SET Title = ?, Author = ?, CoverUrl = ?, FirstPublishYear = ?, PageCount = ?, Rating = ?, Review = ?
+    WHERE Id = ?`;
 
 const promiseFromCallback = (startCall) =>
   new Promise((resolve, reject) => {
@@ -65,15 +72,28 @@ const createLibraryStore = async (db) => {
   const listBooks = async () => {
     const rows = await getAllRows(db, SELECT_BOOKS);
     return rows.map((row) => ({
+      id: row.Id,
       title: row.Title,
       author: row.Author,
       coverUrl: row.CoverUrl,
       firstPublishYear: row.FirstPublishYear,
       pageCount: row.PageCount,
+      rating: row.Rating,
+      review: row.Review,
     }));
   };
-
-  return { addBook, listBooks };
+  const updateBook = (id, book, review) =>
+    runQuery(db, UPDATE_BOOK, [
+      book.title,
+      book.author,
+      book.coverUrl,
+      book.firstPublishYear,
+      book.pageCount,
+      review.rating,
+      review.review,
+      id,
+    ]);
+  return { addBook, listBooks, updateBook };
 };
 
 module.exports = { closeDatabase, createLibraryStore, openDatabase };
