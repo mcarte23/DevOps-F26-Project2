@@ -15,7 +15,7 @@ const WINDOW_TITLE = "Library App";
 const LIBRARY_ERROR = "Unable to load your library.";
 const SEARCH_ERROR = "Unable to search Open Library. Try again in a moment.";
 const ADD_ERROR = "Unable to add that book.";
-const UPDATE_ERROR = "Unable to save changes."
+const UPDATE_ERROR = "Unable to save changes.";
 const DB_PATH = path.join(__dirname, "data", "library.db");
 const showLibrary = (library) => {
   return async (req, res) => {
