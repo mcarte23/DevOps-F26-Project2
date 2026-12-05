@@ -1,0 +1,64 @@
+.book-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, 140px);
+  gap: 16px;
+  justify-content: center;
+}
+
+.book-card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  background: #fff;
+  text-align: left;
+  cursor: pointer;
+}
+
+.book-card:hover {
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+
+.book-cover {
+  width: 100%;
+  aspect-ratio: 2 / 3;
+  object-fit: cover;
+}
+
+.book-title {
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+
+.book-author {
+  font-size: 0.8rem;
+  color: #6c757d;
+}
+
+.details-cover {
+  width: 100px;
+  aspect-ratio: 2 / 3;
+  object-fit: contain;
+}
+.stars {
+  position: relative;
+  display: inline-block;
+  color: #d0d0d0;
+}
+
+.stars::before {
+  content: "★★★★★";
+}
+
+.stars::after {
+  content: "★★★★★";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: calc(var(--rating) / 5 * 100%);
+  overflow: hidden;
+  white-space: nowrap;
+  color: #e0a100;
+}
